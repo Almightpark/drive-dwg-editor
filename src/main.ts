@@ -1,7 +1,7 @@
 import './style.css';
 import sampleDxf from '../samples/sample.dxf?raw';
 import { ACI } from './aci.ts';
-import { clientIdConfigured, getFile, getToken, parseDriveState, signedIn, uploadNew, type DriveState } from './drive.ts';
+import { clientIdConfigured, getFile, getToken, parseDriveState, pickDriveFile, signedIn, uploadNew, type DriveState } from './drive.ts';
 import { decodeDxf, parseDxf } from './dxfParse.ts';
 import { writeDxf } from './dxfWrite.ts';
 import { boxSelect, extents, hitTest, moveEntity } from './geom.ts';
@@ -570,7 +570,15 @@ function fitAll() { view.fit(extents(doc)); redraw(); }
 // ---------- buttons, file input, drag & drop ----------
 const fileInput = $<HTMLInputElement>('file-input');
 fileInput.onchange = () => { const f = fileInput.files?.[0]; fileInput.value = ''; if (f) openLocal(f); };
-$('btn-open').onclick = $('w-open').onclick = () => fileInput.click();
+$('btn-open-local').onclick = $('w-open').onclick = () => fileInput.click();
+$('btn-open').onclick = async () => {
+  if (!confirmDiscard()) return;
+  try {
+    const f = await pickDriveFile();
+    if (f) await openFromDrive({ action: 'open', ids: [f.id], resourceKeys: f.resourceKey ? { [f.id]: f.resourceKey } : {} });
+  } catch (e) { showBanner('error', (e as Error).message); }
+  updateButtons();
+};
 $('w-sample').onclick = () => { if (!confirmDiscard()) return; source = { kind: 'local' }; loadDrawing(parseDxf(sampleDxf), 'sample.dxf'); };
 $('w-new').onclick = () => startNew();
 $('btn-download').onclick = downloadDxf;

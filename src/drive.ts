@@ -42,7 +42,6 @@ export const clientIdConfigured = () => !GOOGLE_CLIENT_ID.startsWith('YOUR_');
 
 interface TokenResponse { access_token?: string; expires_in?: number; error?: string; error_description?: string }
 interface TokenClient { requestAccessToken(o?: { prompt?: string }): void }
-declare const google: { accounts: { oauth2: { initTokenClient(c: Record<string, unknown>): TokenClient } } };
 
 let token: { value: string; expires: number } | null = null;
 let gisLoading: Promise<void> | null = null;
@@ -131,4 +130,50 @@ export async function uploadNew(name: string, mimeType: string, body: string, pa
     body: blob,
   });
   return res.json();
+}
+
+// ---------- Google Picker (choose a Drive file from inside the app) ----------
+
+// Project number: lets drive.file grant this app access to the file the user picks.
+const APP_ID = GOOGLE_CLIENT_ID.split('-')[0];
+const PICK_MIMES = 'image/vnd.dwg,application/acad,image/x-dwg,application/dwg,application/dxf,image/vnd.dxf,image/x-dxf,application/octet-stream';
+declare const gapi: { load(n: string, cb: () => void): void };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+declare const google: any;
+let pickerLoading: Promise<void> | null = null;
+
+function loadPicker(): Promise<void> {
+  pickerLoading ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://apis.google.com/js/api.js';
+    s.onload = () => gapi.load('picker', () => resolve());
+    s.onerror = () => { pickerLoading = null; reject(new Error('Google Drive 선택 창을 불러오지 못했습니다. 네트워크를 확인하세요.')); };
+    document.head.appendChild(s);
+  });
+  return pickerLoading;
+}
+
+/** Show Google's Drive file picker. Resolves with the chosen file, or null if cancelled. Call from a click handler. */
+export async function pickDriveFile(): Promise<{ id: string; resourceKey?: string } | null> {
+  const t = await getToken();
+  await loadPicker();
+  const P = google.picker;
+  return new Promise((resolve) => {
+    const mine = new P.DocsView(P.ViewId.DOCS).setMimeTypes(PICK_MIMES).setIncludeFolders(true).setMode(P.DocsViewMode.LIST);
+    const shared = new P.DocsView(P.ViewId.DOCS).setMimeTypes(PICK_MIMES).setIncludeFolders(true).setEnableDrives(true).setMode(P.DocsViewMode.LIST);
+    new P.PickerBuilder()
+      .setOAuthToken(t)
+      .setAppId(APP_ID)
+      .setLocale('ko')
+      .setTitle('Drive에서 DWG/DXF 파일 선택')
+      .addView(mine)
+      .addView(shared)
+      .enableFeature(P.Feature.SUPPORT_DRIVES)
+      .setCallback((d: { action: string; docs?: { id: string; resourceKey?: string }[] }) => {
+        if (d.action === P.Action.PICKED && d.docs?.[0]) resolve({ id: d.docs[0].id, resourceKey: d.docs[0].resourceKey });
+        else if (d.action === P.Action.CANCEL) resolve(null);
+      })
+      .build()
+      .setVisible(true);
+  });
 }
