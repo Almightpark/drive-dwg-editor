@@ -1,0 +1,23 @@
+{
+  "name": "drive-dwg-editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-only DWG/DXF viewer and editor that opens files from Google Drive",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "sample": "node scripts/make-sample.ts",
+    "icons": "node scripts/make-icons.ts"
+  },
+  "dependencies": {
+    "@mlightcad/libredwg-web": "^0.9.11"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

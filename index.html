@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="./icons/icon-32.png" />
+    <title>Drive DWG Editor</title>
+  </head>
+  <body>
+    <header class="toolbar" role="toolbar" aria-label="도구 모음">
+      <div class="brand">
+        <img src="./icons/icon-32.png" alt="" width="22" height="22" />
+        <span>Drive DWG Editor</span>
+      </div>
+      <div class="group" aria-label="파일">
+        <button id="btn-open" title="컴퓨터에서 DWG/DXF 파일 열기">📂 파일 열기</button>
+        <button id="btn-login" title="Google 계정으로 로그인">Google 로그인</button>
+        <button id="btn-download" title="DXF 파일로 내려받기">⬇ DXF 다운로드</button>
+        <button id="btn-save-drive" class="primary" title="원본은 그대로 두고 같은 Drive 폴더에 DXF 사본을 만듭니다">☁ Drive에 DXF 사본 저장</button>
+        <span class="badge" title="브라우저용 DWG 엔진은 DWG 쓰기를 지원하지 않습니다. 편집 내용은 DXF 사본으로 저장되고 원본 DWG는 덮어쓰지 않습니다.">DWG 저장 미지원</span>
+      </div>
+      <div class="group" aria-label="보기">
+        <button id="btn-fit" title="전체 보기 (F)">⤢ 전체 보기</button>
+        <button data-tool="pan" title="화면 이동 (H)">✋ 이동</button>
+      </div>
+      <div class="group" aria-label="편집">
+        <button data-tool="select" title="선택 (V / Esc)">⬚ 선택</button>
+        <button data-tool="line" title="선 그리기 (L)">╱ 선</button>
+        <button data-tool="circle" title="원 그리기 (C)">◯ 원</button>
+        <button id="btn-delete" title="선택 삭제 (Delete)">🗑 삭제</button>
+        <button id="btn-undo" title="실행 취소 (Ctrl+Z)" aria-label="실행 취소">↶</button>
+        <button id="btn-redo" title="다시 실행 (Ctrl+Shift+Z)" aria-label="다시 실행">↷</button>
+      </div>
+      <input id="file-input" type="file" accept=".dwg,.dxf" hidden />
+    </header>
+
+    <main>
+      <aside id="layers" class="panel" aria-label="레이어">
+        <h2>레이어 <span id="layer-count"></span></h2>
+        <div class="layer-actions">
+          <button id="btn-all-on">모두 켜기</button>
+          <button id="btn-all-off">모두 끄기</button>
+        </div>
+        <ul id="layer-list"></ul>
+      </aside>
+
+      <section id="stage">
+        <canvas id="canvas" aria-label="도면 화면"></canvas>
+        <div id="banner" hidden></div>
+        <div id="welcome">
+          <div class="card">
+            <h1>Drive DWG Editor</h1>
+            <p>DWG·DXF 도면을 브라우저에서 바로 보고 편집합니다. 파일은 서버로 전송되지 않습니다.</p>
+            <div class="actions">
+              <button id="w-open" class="primary">📂 컴퓨터에서 파일 열기</button>
+              <button id="w-sample">샘플 도면 열기</button>
+              <button id="w-new">빈 도면으로 시작</button>
+            </div>
+            <p class="hint">파일을 이 화면에 끌어다 놓아도 됩니다. Google Drive에서는 파일을 마우스 오른쪽 버튼으로 누르고 <b>연결 앱 → Drive DWG Editor</b>를 고르세요.</p>
+          </div>
+        </div>
+        <div id="drop" hidden><div>여기에 놓아 DWG/DXF 열기</div></div>
+        <div id="busy" hidden><div class="spinner"></div><span id="busy-text">불러오는 중…</span></div>
+        <div id="toast" hidden></div>
+      </section>
+
+      <aside id="props" class="panel" aria-label="속성"></aside>
+    </main>
+
+    <footer id="status">
+      <span id="st-xy">X: — Y: —</span>
+      <span id="st-sel">선택: 0개</span>
+      <span id="st-hint"></span>
+      <span id="st-file"></span>
+    </footer>
+
+    <div id="aci-pop" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
